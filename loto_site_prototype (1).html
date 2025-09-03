@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loto Sonaca</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f0f8ff; color: #333; }
+    header { background: linear-gradient(90deg, #ff6f61, #ffcc00); color: white; padding: 20px; text-align: center; }
+    header h1 { text-shadow: 2px 2px 5px rgba(0,0,0,0.3); }
+    nav { background: #ff6f61; padding: 10px; text-align: center; }
+    nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+    main { padding: 20px; }
+    .btn { display: inline-block; padding: 12px 24px; background: #ffcc00; color: #333; border-radius: 30px; text-decoration: none; font-weight: bold; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+    form { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+    form input, form select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; }
+    form button { background: #28a745; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; }
+    form button:hover { background: #218838; }
+    .table-section { max-width: 900px; margin: 30px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+    table { width: 100%; border-collapse: collapse; }
+    table th, table td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    table th { background: #ff6f61; color: white; }
+    .loto-bg { background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/0b/LottoBalls.jpg'); background-size: cover; background-position: center; padding: 40px; border-radius: 10px; color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.6); }
+    .download-btn, .calc-btn { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #007bff; color: white; border-radius: 10px; text-decoration: none; cursor: pointer; font-weight: bold; box-shadow: 2px 2px 6px rgba(0,0,0,0.2); }
+    .download-btn:hover, .calc-btn:hover { background: #0056b3; }
+    .filter-input { margin-bottom: 15px; padding: 8px; width: 100%; border: 1px solid #ccc; border-radius: 5px; }
+    .input-box { padding: 10px; border-radius: 10px; border: 1px solid #ccc; margin: 8px 0; width: 100%; }
+    #chat-box { border: 1px solid #ccc; border-radius: 10px; padding: 10px; max-width: 600px; margin: auto; background: #fff; height: 300px; overflow-y: auto; }
+    #chat-input { width: 80%; padding: 10px; border-radius: 10px; border: 1px solid #ccc; }
+    #chat-send { padding: 10px 20px; border: none; background: #ff6f61; color: white; border-radius: 10px; cursor: pointer; }
+    #chat-send:hover { background: #e0554f; }
+  </style>
+  <script>
+    let participants = [];
+
+    function enregistrerParticipant(event) {
+      event.preventDefault();
+      const form = event.target;
+      const data = {
+        nom: form.nom.value,
+        prenom: form.prenom.value,
+        email: form.email.value,
+        usine: form.usine.value,
+        secteur: form.secteur.value
+      };
+      participants.push(data);
+      participants.sort((a, b) => a.nom.localeCompare(b.nom));
+      afficherParticipants();
+      form.reset();
+      window.location.hash = "#inscription";
+    }
+
+    function afficherParticipants() {
+      const tbody = document.querySelector("#participants-body");
+      tbody.innerHTML = "";
+      participants.forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.nom}</td>
+            <td>${p.prenom}</td>
+            <td>${p.email}</td>
+            <td>${p.usine}</td>
+            <td>${p.secteur}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function filtrerParticipants() {
+      const filtre = document.getElementById("filtre").value.toLowerCase();
+      const tbody = document.querySelector("#participants-body");
+      tbody.innerHTML = "";
+      participants.filter(p =>
+        p.nom.toLowerCase().includes(filtre) ||
+        p.prenom.toLowerCase().includes(filtre) ||
+        p.email.toLowerCase().includes(filtre)
+      ).forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.nom}</td>
+            <td>${p.prenom}</td>
+            <td>${p.email}</td>
+            <td>${p.usine}</td>
+            <td>${p.secteur}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function exporterExcel() {
+      let csvContent = "data:text/csv;charset=utf-8,Nom;Prénom;Email;Usine;Secteur\n";
+      participants.forEach(p => {
+        csvContent += `${p.nom};${p.prenom};${p.email};${p.usine};${p.secteur}\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "participants_loto_sonaca.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function calculerGains() {
+      const montant = parseFloat(document.getElementById("montant").value);
+      const gagnants = parseInt(document.getElementById("gagnants").value);
+      if (!isNaN(montant) && !isNaN(gagnants) && gagnants > 0) {
+        const totalApresFrais = montant * 0.95;
+        const gainParPersonne = (totalApresFrais / gagnants).toFixed(2);
+        document.getElementById("resultat-gain").innerText = `Chaque gagnant reçoit : ${gainParPersonne} €`;
+      } else {
+        document.getElementById("resultat-gain").innerText = "Veuillez entrer des valeurs valides.";
+      }
+    }
+
+    function envoyerMessage() {
+      const input = document.getElementById("chat-input");
+      const message = input.value.trim();
+      if (message) {
+        const chatBox = document.getElementById("chat-box");
+        chatBox.innerHTML += `<p><strong>Vous:</strong> ${message}</p>`;
+        input.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <header class="loto-bg">
+    <h1>Bienvenue sur le Loto Sonaca</h1>
+  </header>
+
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#inscription">Inscription</a>
+    <a href="#liste">Participants</a>
+    <a href="#reglement">Règlement</a>
+    <a href="#gains">Gains</a>
+    <a href="#fac">FAC</a>
+  </nav>
+
+  <main>
+    <!-- Page Accueil -->
+    <section id="accueil">
+      <h2>Explication du Loto</h2>
+      <p id="texte-accueil">
+        Ici, vous pouvez introduire votre propre texte expliquant l’origine et le fonctionnement du loto Sonaca.
+      </p>
+    </section>
+
+    <!-- Page Inscription -->
+    <section id="inscription">
+      <h2>Formulaire d'inscription</h2>
+      <form onsubmit="enregistrerParticipant(event)">
+        <label>Nom :</label>
+        <input type="text" name="nom" required>
+
+        <label>Prénom :</label>
+        <input type="text" name="prenom" required>
+
+        <label>Email :</label>
+        <input type="email" name="email" required>
+
+        <label>Usine :</label>
+        <select name="usine" required>
+          <option value="ASSY">ASSY</option>
+          <option value="PPE">PPE</option>
+          <option value="GPE">GPE</option>
+          <option value="Composite">Composite</option>
+          <option value="Logistique">Logistique</option>
+          <option value="Green">Green</option>
+          <option value="F35">F35</option>
+          <option value="Autre">Autre</option>
+        </select>
+
+        <label>Secteur :</label>
+        <select name="secteur" required>
+          <option value="A320">A320</option>
+          <option value="A340">A340</option>
+          <option value="A350">A350</option>
+          <option value="A400M">A400M</option>
+          <option value="C-Series">C-Series</option>
+          <option value="F7X">F7X</option>
+          <option value="Pilatus">Pilatus</option>
+          <option value="F35">F35</option>
+          <option value="Autre">Autre</option>
+        </select>
+
+        <button type="submit">Continuer</button>
+      </form>
+    </section>
+
+    <!-- Liste des participants -->
+    <section id="liste" class="table-section">
+      <h2>Liste des participants inscrits</h2>
+      <input type="text" id="filtre" class="filter-input" onkeyup="filtrerParticipants()" placeholder="Rechercher un participant...">
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Email</th>
+            <th>Usine</th>
+            <th>Secteur</th>
+          </tr>
+        </thead>
+        <tbody id="participants-body">
+          <!-- Participants ajoutés ici -->
+        </tbody>
+      </table>
+      <button class="download-btn" onclick="exporterExcel()">Télécharger en Excel</button>
+    </section>
+
+    <!-- Règlement -->
+    <section id="reglement" class="table-section">
+      <h2>Règlement du loto Sonaca</h2>
+      <p id="texte-reglement">
+        Ici, vous pouvez coller votre règlement personnalisé.
+      </p>
+    </section>
+
+    <!-- Gains -->
+    <section id="gains" class="table-section">
+      <h2>Calcul des gains</h2>
+      <label>Montant total (€) :</label>
+      <input type="number" id="montant" class="input-box" placeholder="Ex: 1000">
+
+      <label>Nombre de gagnants :</label>
+      <input type="number" id="gagnants" class="input-box" placeholder="Ex: 5">
+
+      <button class="calc-btn" onclick="calculerGains()">Calculer</button>
+      <p id="resultat-gain"></p>
+    </section>
+
+    <!-- FAC / Chat -->
+    <section id="fac" class="table-section">
+      <h2>Forum d'aide & Chat</h2>
+      <div id="chat-box"></div>
+      <div style="margin-top:10px; text-align:center;">
+        <input type="text" id="chat-input" placeholder="Écrire un message...">
+        <button id="chat-send" onclick="envoyerMessage()">Envoyer</button>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
